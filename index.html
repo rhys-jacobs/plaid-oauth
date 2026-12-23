@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aegis Command Center — OAuth Redirect</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #0b0f19;
+      color: #f3f4f6;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 12px;
+      max-width: 420px;
+      width: 100%;
+      padding: 32px;
+      text-align: center;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+    h1 { font-size: 1.25rem; margin-bottom: 12px; font-weight: 600; }
+    p { color: #9ca3af; font-size: 0.925rem; line-height: 1.5; margin-bottom: 24px; }
+    .btn {
+      display: inline-block;
+      background: #2563eb;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.925rem;
+      padding: 10px 20px;
+      border-radius: 8px;
+      transition: background 0.15s ease;
+    }
+    .btn:hover { background: #1d4ed8; }
+    .error { color: #f87171; font-size: 0.85rem; margin-top: 16px; display: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Completing Bank Connection…</h1>
+    <p id="status">
+      Redirecting back to your local <strong>Aegis Command Center</strong> app.
+      If nothing happens automatically, click the button below.
+    </p>
+    <a id="fallback-link" class="btn" href="#">Return to Aegis</a>
+    <p id="error-msg" class="error">
+      No OAuth parameters detected in this URL. Make sure you started the link flow from Aegis Command Center.
+    </p>
+  </div>
+
+  <script>
+    (function () {
+      const LOCAL_CALLBACK = "http://127.0.0.1:42819/oauth";
+      const query = window.location.search;
+      const hash = window.location.hash;
+      const fallbackBtn = document.getElementById("fallback-link");
+      const statusText = document.getElementById("status");
+      const errorMsg = document.getElementById("error-msg");
+
+      if (query || hash) {
+        const targetUrl = LOCAL_CALLBACK + query + hash;
+        fallbackBtn.href = targetUrl;
+        // Immediately bounce to the local Tauri listener
+        window.location.replace(targetUrl);
+      } else {
+        fallbackBtn.style.display = "none";
+        statusText.textContent = "OAuth bounce page is live and ready.";
+        errorMsg.style.display = "block";
+      }
+    })();
+  </script>
+</body>
+</html>
